@@ -1,0 +1,47 @@
+#!/bin/bash
+# cm - 一键提交并推送
+# 用法: cm "提交信息"
+
+set -e
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+# 检查是否在 git 仓库中
+if ! git rev-parse --git-dir > /dev/null 2>&1; then
+    echo -e "${RED}错误: 不在 git 仓库中${NC}"
+    exit 1
+fi
+
+# 检查参数
+if [ -z "$1" ]; then
+    echo -e "${RED}用法: cm \"提交信息\"${NC}"
+    exit 1
+fi
+
+MESSAGE="$1"
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+echo -e "${YELLOW}当前分支: ${BRANCH}${NC}"
+echo ""
+
+# 添加所有文件
+echo -e "${YELLOW}添加文件...${NC}"
+git add -A
+
+# 提交
+echo -e "${YELLOW}提交: ${MESSAGE}${NC}"
+git commit -m "$MESSAGE"
+
+# 推送
+echo -e "${YELLOW}推送中...${NC}"
+git push origin "$BRANCH"
+
+echo ""
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}done${NC}"
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}分支: ${BRANCH}${NC}"
+echo -e "${GREEN}提交: ${MESSAGE}${NC}"

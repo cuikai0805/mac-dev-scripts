@@ -1,0 +1,56 @@
+#!/bin/bash
+# clean-cache - 清理超过3个月未使用的缓存
+
+set -e
+
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+echo -e "${YELLOW}========================================${NC}"
+echo -e "${YELLOW}清理超过3个月未使用的缓存${NC}"
+echo -e "${YELLOW}========================================${NC}"
+echo ""
+
+# 清理 npm 缓存
+echo -e "${YELLOW}清理 npm 缓存...${NC}"
+npm cache clean --force 2>/dev/null || true
+
+# 清理 yarn 缓存
+echo -e "${YELLOW}清理 yarn 缓存...${NC}"
+yarn cache clean 2>/dev/null || true
+
+# 清理 Homebrew 缓存
+echo -e "${YELLOW}清理 Homebrew 缓存...${NC}"
+brew cleanup --prune=all 2>/dev/null || true
+
+# 清理超过90天的系统缓存
+echo -e "${YELLOW}清理系统缓存 (超过90天)...${NC}"
+find ~/Library/Caches -type f -mtime +90 -delete 2>/dev/null || true
+find /Library/Caches -type f -mtime +90 -delete 2>/dev/null || true
+
+# 清理超过90天的日志
+echo -e "${YELLOW}清理旧日志 (超过90天)...${NC}"
+find ~/Library/Logs -type f -mtime +90 -delete 2>/dev/null || true
+
+# 清理 Xcode 派生数据
+echo -e "${YELLOW}清理 Xcode 派生数据...${NC}"
+rm -rf ~/Library/Developer/Xcode/DerivedData/* 2>/dev/null || true
+
+# 清理 Docker 未使用的资源
+echo -e "${YELLOW}清理 Docker 未使用资源...${NC}"
+docker system prune -f 2>/dev/null || true
+
+# 清空废纸篓
+echo -e "${YELLOW}清空废纸篓...${NC}"
+rm -rf ~/.Trash/* 2>/dev/null || true
+
+echo ""
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}清理完成${NC}"
+echo -e "${GREEN}========================================${NC}"
+
+# 显示磁盘空间
+echo ""
+echo -e "${YELLOW}磁盘空间:${NC}"
+df -h / | tail -1

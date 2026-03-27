@@ -1,0 +1,58 @@
+#!/bin/bash
+# reset - 重置操作
+# 用法: reset local - 撤销本地最后一次提交
+
+set -e
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+if [ -z "$1" ]; then
+    echo -e "${RED}用法: reset local${NC}"
+    exit 1
+fi
+
+if [ "$1" != "local" ]; then
+    echo -e "${RED}用法: reset local${NC}"
+    exit 1
+fi
+
+# 检查是否在 git 仓库中
+if ! git rev-parse --git-dir > /dev/null 2>&1; then
+    echo -e "${RED}错误: 不在 git 仓库中${NC}"
+    exit 1
+fi
+
+# 检查是否有提交可以撤销
+COMMITS=$(git rev-list --count HEAD 2>/dev/null)
+if [ "$COMMITS" -eq 0 ]; then
+    echo -e "${RED}错误: 没有提交可以撤销${NC}"
+    exit 1
+fi
+
+# 获取当前分支
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+# 显示将要撤销的提交
+echo -e "${YELLOW}========================================${NC}"
+echo -e "${YELLOW}撤销本地提交${NC}"
+echo -e "${YELLOW}========================================${NC}"
+echo ""
+echo -e "${YELLOW}分支: ${BRANCH}${NC}"
+echo -e "${YELLOW}将要撤销的提交:${NC}"
+git log -1 --oneline
+echo ""
+
+# 执行 reset --soft HEAD~1
+git reset --soft HEAD~1
+
+echo ""
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}done${NC}"
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}提交已撤销，修改保留在暂存区${NC}"
+echo ""
+echo -e "${YELLOW}当前状态:${NC}"
+git status --short
